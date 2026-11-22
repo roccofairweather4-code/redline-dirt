@@ -35,7 +35,7 @@ h1 span { display:block; color:var(--orange) }
 #keys { position:absolute; right:max(16px,env(safe-area-inset-right,0px)); bottom:12px; width:min(calc(100% - 32px),480px); max-height:calc(100% - 24px); overflow:auto; padding:16px 18px; background:rgba(18,23,20,.97); border-top:4px solid var(--moss) }
 #keys[hidden] { display:none }
 #keys h2 { margin:0 0 8px; font:700 1.5rem var(--display); letter-spacing:.02em }
-#keys dl { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:3px 14px; font-size:.86rem }
+#keys dl { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 14px; font-size:.86rem }
 #keys dt { color:var(--dim) } #keys dd { margin:0; font-weight:600 }
 #keys .head { color:var(--moss); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase }
 #keys p { margin:10px 0 0; font-size:.82rem; color:var(--dim); line-height:1.45 }
@@ -55,7 +55,7 @@ h1 span { display:block; color:var(--orange) }
       <div class="board">
         <div class="kicker">Motocross simulator / Quarry Creek MX</div>
         <h1>Redline <span>Dirt</span></h1>
-        <p class="lede">Five bikes, 1,650 metres of woodland loam, a split double and a big tabletop. Best on a desktop browser with a keyboard or gamepad.</p>
+        <p class="lede">Five bikes, 1,650 metres of woodland loam, a split double and a big tabletop. Play on a desktop browser with a keyboard.</p>
         <div class="meter">
           <div class="track"><div id="fill"></div></div>
           <div id="status" role="status">Getting ready</div>
@@ -66,18 +66,18 @@ h1 span { display:block; color:var(--orange) }
     <aside id="keys" hidden aria-label="Controls">
       <h2>CONTROLS</h2>
       <dl>
-        <dt class="head">Action</dt><dd class="head">Keys</dd><dd class="head">Gamepad</dd>
-        <dt>Throttle</dt><dd>W</dd><dd>RT</dd>
-        <dt>Front brake</dt><dd>S</dd><dd>LT</dd>
-        <dt>Rear brake</dt><dd>Space</dd><dd>A</dd>
-        <dt>Steer</dt><dd>A / D</dd><dd>Left stick</dd>
-        <dt>Body position</dt><dd>Arrows</dd><dd>Right stick</dd>
-        <dt>Stand or sit</dt><dd>C</dd><dd>Y</dd>
-        <dt>Camera</dt><dd>V</dd><dd>D-pad right</dd>
-        <dt>Retry after a crash</dt><dd>Enter or R</dd><dd>A</dd>
-        <dt>Pause</dt><dd>Esc</dd><dd>Menu</dd>
+        <dt class="head">Action</dt><dd class="head">Keys</dd>
+        <dt>Throttle</dt><dd>W</dd>
+        <dt>Front brake</dt><dd>S</dd>
+        <dt>Rear brake</dt><dd>Space</dd>
+        <dt>Steer</dt><dd>A / D</dd>
+        <dt>Body position</dt><dd>Arrows</dd>
+        <dt>Stand or sit</dt><dd>C</dd>
+        <dt>Camera</dt><dd>V</dd>
+        <dt>Retry after a crash</dt><dd>Enter or R</dd>
+        <dt>Pause</dt><dd>Esc</dd>
       </dl>
-      <p>Tricks in the air: hold T or RB. Steer to whip, up for superman, left for can-can, right for nac-nac, down for backflip.</p>
+      <p>Tricks in the air: hold T. A or D to whip, up for superman, left for can-can, right for nac-nac, down for backflip.</p>
     </aside>
   </div>
   <footer id="bar">
