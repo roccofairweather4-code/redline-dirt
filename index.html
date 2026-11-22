@@ -116,7 +116,23 @@ h1 span { display:block; color:var(--orange) }
     return bytes;
   }
 
+  // Large parts can drop on a busy connection, so each one gets several tries before the page gives up.
+  async function part(name, stamp) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await networkFetch(`${BASE}${name}?v=${stamp}`);
+        if (!response.ok) throw new Error(`Could not download ${name} (${response.status})`);
+        return decode((await response.json()).p);
+      } catch (error) {
+        if (attempt >= 6) throw error;
+        show(`Connection dropped, retrying (${attempt} of 5)`);
+        await new Promise(resolve => setTimeout(resolve, 1200 * attempt));
+      }
+    }
+  }
+
   async function download(manifest) {
+    const stamp = manifest.code.gzip + '-' + manifest.data.gzip;
     const jobs = [];
     for (const kind of ['code', 'data'])
       for (let i = 0; i < manifest[kind].parts; i++) jobs.push({ kind, i, name: `${kind}-${String(i).padStart(2, '0')}.json` });
@@ -125,9 +141,7 @@ h1 span { display:block; color:var(--orange) }
     async function worker() {
       while (next < jobs.length) {
         const job = jobs[next++];
-        const response = await networkFetch(BASE + job.name);
-        if (!response.ok) throw new Error(`Could not download ${job.name} (${response.status})`);
-        const bytes = decode((await response.json()).p);
+        const bytes = await part(job.name, stamp);
         got[job.kind][job.i] = bytes;
         done += bytes.length;
         show(`Downloading ${mb(done)} of ${mb(total)} MB`, .05 + .6 * done / total);
@@ -157,13 +171,15 @@ h1 span { display:block; color:var(--orange) }
     if (!window.DecompressionStream) return fail('This browser is too old to unpack the game. Update it, or try Chrome, Edge or Firefox.');
     try {
       show('Connecting', .02);
-      const reply = await networkFetch(BASE + 'manifest.json');
+      const reply = await networkFetch(BASE + 'manifest.json', { cache: 'no-store' });
       if (!reply.ok) throw new Error('The game files are not available yet.');
-      await download(await reply.json());
-      await script(BASE + 'redline.loader.js');
+      const manifest = await reply.json();
+      const stamp = manifest.code.gzip + '-' + manifest.data.gzip;
+      await download(manifest);
+      await script(`${BASE}redline.loader.js?v=${stamp}`);
       show('Starting the engine', .72);
       const instance = await createUnityInstance(canvas, {
-        dataUrl: BASE + 'redline.data', frameworkUrl: BASE + 'redline.framework.js', codeUrl: BASE + 'redline.wasm',
+        dataUrl: BASE + 'redline.data', frameworkUrl: `${BASE}redline.framework.js?v=${stamp}`, codeUrl: BASE + 'redline.wasm',
         streamingAssetsUrl: 'StreamingAssets', companyName: 'Redline', productName: 'Redline Dirt', productVersion: '0.1',
         autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
         showBanner: (message, type) => { if (type === 'error') fail(message); }
