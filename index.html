@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}</style></head><body>
+<title>Redline Dirt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap">
+<style>
+/* A pit-board start screen: one big painted number board over the graphite of the game's own UI. */
+:root {
+  --graphite:#121714; --panel:#1e2520; --line:#39433b; --cream:#eae5d6; --dim:#a6a596; --moss:#a9c66c; --orange:#f18a46;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --body:"Barlow","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body { height:100%; overflow:hidden; background:var(--graphite); color:var(--cream); font-family:var(--body) }
+#app { height:100%; display:flex; flex-direction:column; min-width:0 }
+#stage { position:relative; flex:1; min-height:0; background:#0c100e; overflow:hidden }
+#game { position:absolute; inset:0; width:100%; height:100%; display:block; outline:none; background:#0c100e }
+#gate { position:absolute; inset:0; display:grid; place-items:center; overflow:auto; padding-block:24px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:repeating-linear-gradient(115deg,#151b17 0 44px,#121714 44px 88px) }
+#gate[hidden] { display:none }
+.board { width:min(100%,620px); min-width:0; display:grid; gap:18px }
+.kicker { font:600 .82rem var(--body); letter-spacing:.14em; text-transform:uppercase; color:var(--moss) }
+h1 { margin:0; font:700 clamp(3.6rem,13vw,7.6rem)/.84 var(--display); letter-spacing:-.005em; text-transform:uppercase }
+h1 span { display:block; color:var(--orange) }
+.lede { margin:0; max-width:52ch; color:var(--dim); line-height:1.5 }
+.meter { display:grid; gap:7px }
+.track { height:10px; background:var(--line); overflow:hidden }
+#fill { height:100%; width:0; background:var(--moss); transition:width .18s linear }
+#status { font:500 .92rem var(--body); color:var(--dim); font-variant-numeric:tabular-nums; min-height:1.4em }
+#status.bad { color:var(--orange) }
+#ride { justify-self:start; border:0; padding:13px 44px 11px; background:var(--moss); color:#141a12; font:700 2rem/1 var(--display); letter-spacing:.03em; cursor:pointer }
+#ride:hover { background:#bdd884 }
+#ride:focus-visible, .tool:focus-visible { outline:3px solid var(--cream); outline-offset:2px }
+#ride[hidden] { display:none }
+#keys { position:absolute; right:max(16px,env(safe-area-inset-right,0px)); bottom:12px; width:min(calc(100% - 32px),480px); max-height:calc(100% - 24px); overflow:auto; padding:16px 18px; background:rgba(18,23,20,.97); border-top:4px solid var(--moss) }
+#keys[hidden] { display:none }
+#keys h2 { margin:0 0 8px; font:700 1.5rem var(--display); letter-spacing:.02em }
+#keys dl { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:3px 14px; font-size:.86rem }
+#keys dt { color:var(--dim) } #keys dd { margin:0; font-weight:600 }
+#keys .head { color:var(--moss); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase }
+#keys p { margin:10px 0 0; font-size:.82rem; color:var(--dim); line-height:1.45 }
+#bar { flex:none; display:flex; align-items:center; gap:10px; min-height:38px; padding-block:3px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); background:var(--panel); font-size:.74rem; color:var(--dim) }
+#credit { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#credit a { color:var(--cream) }
+.tool { flex:none; border:1px solid var(--line); background:transparent; color:var(--cream); font:600 .78rem var(--body); padding:5px 11px; cursor:pointer }
+.tool:hover { border-color:var(--moss); color:var(--moss) }
+@media (prefers-reduced-motion:reduce) { #fill { transition:none } }
+@media (max-width:560px) { #credit { display:none } #bar { justify-content:flex-end } }
+</style>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="game" tabindex="-1" aria-label="Redline Dirt game"></canvas>
+    <section id="gate" aria-live="polite">
+      <div class="board">
+        <div class="kicker">Motocross simulator / Quarry Creek MX</div>
+        <h1>Redline <span>Dirt</span></h1>
+        <p class="lede">Four bikes, 1,650 metres of woodland loam, a split double and a big tabletop. Best on a desktop browser with a keyboard or gamepad.</p>
+        <div class="meter">
+          <div class="track"><div id="fill"></div></div>
+          <div id="status" role="status">Getting ready</div>
+        </div>
+        <button id="ride" hidden>RIDE</button>
+      </div>
+    </section>
+    <aside id="keys" hidden aria-label="Controls">
+      <h2>CONTROLS</h2>
+      <dl>
+        <dt class="head">Action</dt><dd class="head">Keys</dd><dd class="head">Gamepad</dd>
+        <dt>Throttle</dt><dd>W</dd><dd>RT</dd>
+        <dt>Front brake</dt><dd>S</dd><dd>LT</dd>
+        <dt>Rear brake</dt><dd>Space</dd><dd>A</dd>
+        <dt>Steer</dt><dd>A / D</dd><dd>Left stick</dd>
+        <dt>Body position</dt><dd>Arrows</dd><dd>Right stick</dd>
+        <dt>Stand or sit</dt><dd>C</dd><dd>Y</dd>
+        <dt>Camera</dt><dd>V</dd><dd>D-pad right</dd>
+        <dt>Retry after a crash</dt><dd>Enter or R</dd><dd>A</dd>
+        <dt>Pause</dt><dd>Esc</dd><dd>Menu</dd>
+      </dl>
+      <p>Tricks in the air: hold T or RB. Steer to whip, up for superman, left for can-can, right for nac-nac, down for backflip.</p>
+    </aside>
+  </div>
+  <footer id="bar">
+    <div id="credit">Running gear from <a href="https://sketchfab.com/3d-models/stark-varg-sm-bab4fe6d066342eeb96611f37c616311" target="_blank" rel="noopener">Stark Varg SM</a> by Hari Yojuta, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Scans from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</div>
+    <button class="tool" id="controls" aria-expanded="false">Controls</button>
+    <button class="tool" id="full">Fullscreen</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const gate = $('gate'), fill = $('fill'), statusLine = $('status'), ride = $('ride'), canvas = $('game'), keys = $('keys');
+  const BASE = 'build/';
+  const buffers = {};
+  const show = (text, fraction) => { statusLine.textContent = text; if (fraction != null) fill.style.width = Math.round(fraction * 100) + '%'; };
+  const fail = text => { statusLine.className = 'bad'; statusLine.textContent = text; };
+  const mb = n => (n / 1e6).toFixed(0);
+
+  // Unity asks for these two files by name. They are answered from the unpacked parts instead of the network.
+  const networkFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    const kind = url.includes('redline.wasm') ? 'code' : url.includes('redline.data') ? 'data' : null;
+    if (kind && buffers[kind]) {
+      const type = kind === 'code' ? 'application/wasm' : 'application/octet-stream';
+      return Promise.resolve(new Response(buffers[kind], { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(buffers[kind].size) } }));
+    }
+    return networkFetch(input, init);
+  };
+
+  function decode(text) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+    const raw = atob(text), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  }
+
+  async function download(manifest) {
+    const jobs = [];
+    for (const kind of ['code', 'data'])
+      for (let i = 0; i < manifest[kind].parts; i++) jobs.push({ kind, i, name: `${kind}-${String(i).padStart(2, '0')}.json` });
+    const total = manifest.code.gzip + manifest.data.gzip, got = { code: [], data: [] };
+    let done = 0, next = 0;
+    async function worker() {
+      while (next < jobs.length) {
+        const job = jobs[next++];
+        const response = await networkFetch(BASE + job.name);
+        if (!response.ok) throw new Error(`Could not download ${job.name} (${response.status})`);
+        const bytes = decode((await response.json()).p);
+        got[job.kind][job.i] = bytes;
+        done += bytes.length;
+        show(`Downloading ${mb(done)} of ${mb(total)} MB`, .05 + .6 * done / total);
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    show('Unpacking the track', .68);
+    for (const kind of ['code', 'data']) {
+      const stream = new Blob(got[kind]).stream().pipeThrough(new DecompressionStream('gzip'));
+      buffers[kind] = await new Response(stream).blob();
+      got[kind] = null;
+    }
+  }
+
+  function script(src) {
+    return new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = src; tag.onload = resolve;
+      tag.onerror = () => reject(new Error('Could not load the game loader.'));
+      document.head.appendChild(tag);
+    });
+  }
+
+  async function start() {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return fail('This browser has WebGL 2 turned off. Turn on hardware acceleration, or try Chrome, Edge or Firefox.');
+    if (!window.DecompressionStream) return fail('This browser is too old to unpack the game. Update it, or try Chrome, Edge or Firefox.');
+    try {
+      show('Connecting', .02);
+      const reply = await networkFetch(BASE + 'manifest.json');
+      if (!reply.ok) throw new Error('The game files are not available yet.');
+      await download(await reply.json());
+      await script(BASE + 'redline.loader.js');
+      show('Starting the engine', .72);
+      const instance = await createUnityInstance(canvas, {
+        dataUrl: BASE + 'redline.data', frameworkUrl: BASE + 'redline.framework.js', codeUrl: BASE + 'redline.wasm',
+        streamingAssetsUrl: 'StreamingAssets', companyName: 'Redline', productName: 'Redline Dirt', productVersion: '0.1',
+        autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
+        showBanner: (message, type) => { if (type === 'error') fail(message); }
+      }, p => show(`Starting the engine ${Math.round(p * 100)}%`, .72 + .28 * p));
+      window.redlineInstance = instance;
+      buffers.code = buffers.data = null;
+      show('Ready', 1);
+      ride.hidden = false;
+      ride.focus();
+    } catch (error) {
+      fail((error && error.message ? error.message : String(error)) + ' Reload the page to try again.');
+    }
+  }
+
+  ride.addEventListener('click', () => { gate.hidden = true; canvas.focus(); });
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  $('controls').addEventListener('click', e => { keys.hidden = !keys.hidden; e.currentTarget.setAttribute('aria-expanded', String(!keys.hidden)); canvas.focus(); });
+  $('full').addEventListener('click', () => { const s = $('stage'); if (s.requestFullscreen) s.requestFullscreen().catch(() => {}); canvas.focus(); });
+  window.addEventListener('keydown', e => { if (gate.hidden && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); });
+  start();
+})();
+</script>
+
+</body></html>
