@@ -15,23 +15,26 @@
   html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text); overflow: hidden; }
   body { font-family: "Barlow", "Segoe UI", system-ui, sans-serif; font-weight: 500; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ink); outline: none; }
-  #boot { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; padding: 0 clamp(24px, 8vw, 140px); background:
-      linear-gradient(90deg, rgba(18,23,20,.97) 0%, rgba(18,23,20,.9) 46%, rgba(18,23,20,.72) 100%),
-      repeating-linear-gradient(115deg, #171d19 0 22px, #141a16 22px 44px); transition: opacity .5s ease; }
+  #boot { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; justify-items: start; padding: 0 clamp(24px, 6vw, 110px) 96px; background:
+      linear-gradient(0deg, rgba(18,23,20,.96) 0%, rgba(18,23,20,.55) 34%, rgba(18,23,20,0) 62%),
+      linear-gradient(90deg, rgba(18,23,20,.88) 0%, rgba(18,23,20,.45) 42%, rgba(18,23,20,0) 70%),
+      var(--ink) url("loading.jpg") center / cover no-repeat; transition: opacity .6s ease; }
+  #percent { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: clamp(64px, 9vw, 120px); line-height: .85; font-variant-numeric: tabular-nums; color: var(--accent); margin: 0 0 14px; }
+  #percent small { font-size: .4em; margin-left: .08em; }
+  #tip { margin: 16px 0 0; max-width: 620px; font-size: 17px; line-height: 1.4; min-height: 48px; transition: opacity .35s ease; }
+  #tip b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .16em; color: var(--accent); margin-right: 10px; }
+  .wide { position: fixed; left: 0; right: 0; bottom: 0; height: 10px; background: rgba(57,67,59,.8); }
   #boot.done { opacity: 0; pointer-events: none; }
   .tag { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .22em; font-size: 15px; color: var(--accent); text-transform: uppercase; }
-  h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: clamp(54px, 9vw, 132px); line-height: .9; margin: 10px 0 30px; letter-spacing: .01em; text-transform: uppercase; }
-  .sheet { width: min(560px, 100%); border-left: 3px solid var(--accent); background: var(--panel); padding: 18px 22px 20px; }
+  h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: clamp(44px, 6vw, 84px); line-height: .9; margin: 8px 0 22px; text-shadow: 0 2px 18px rgba(0,0,0,.5); letter-spacing: .01em; text-transform: uppercase; }
+  .sheet { width: min(620px, 100%); border-left: 3px solid var(--accent); background: rgba(30,37,32,.9); padding: 14px 20px 14px; }
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   #stage { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 17px; }
   #amount { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 15px; white-space: nowrap; }
-  .bar { height: 6px; background: var(--line); margin-top: 12px; overflow: hidden; }
-  #fill { height: 100%; width: 0%; background: var(--accent); transition: width .2s linear; }
-  #note { margin: 14px 0 0; color: var(--dim); font-size: 15px; line-height: 1.45; min-height: 44px; }
+  #fill { height: 100%; width: 0%; background: var(--accent); transition: width .2s linear; box-shadow: 0 0 18px rgba(169,198,108,.6); }
+  #note { margin: 8px 0 0; color: var(--dim); font-size: 14px; line-height: 1.45; }
   #note.error { color: var(--warn); }
-  .keys { margin-top: 26px; display: grid; grid-template-columns: auto auto; gap: 6px 26px; font-size: 14px; color: var(--dim); }
-  .keys b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .12em; color: var(--text); text-transform: uppercase; }
-  .foot { position: fixed; left: clamp(24px, 8vw, 140px); bottom: 22px; font-size: 13px; color: var(--dim); }
+  .foot { position: fixed; left: clamp(24px, 6vw, 110px); bottom: 28px; font-size: 13px; color: var(--dim); }
   .foot a { color: var(--dim); }
   .foot a:hover, .foot a:focus-visible { color: var(--text); }
   #full { position: fixed; left: 10px; bottom: 10px; z-index: 3; display: none; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
@@ -40,8 +43,8 @@
   body.live.pointing #full, #full:focus-visible { opacity: .9; }
   #full:hover { border-color: var(--accent); }
   #full:focus-visible, .foot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (max-height: 560px) { .keys { display: none; } h1 { margin-bottom: 16px; } }
-  @media (prefers-reduced-motion: reduce) { #boot, #fill, #full { transition: none; } }
+  @media (max-height: 520px) { #tip { display: none; } #boot { padding-bottom: 70px; } }
+  @media (prefers-reduced-motion: reduce) { #boot, #fill, #full, #tip { transition: none; } }
 </style>
 </head>
 <body>
@@ -50,16 +53,13 @@
 <div id="boot" role="status" aria-live="polite">
   <div class="tag">Motocross &middot; browser build</div>
   <h1>Redline Dirt</h1>
+  <div id="percent" aria-hidden="true">0<small>%</small></div>
   <div class="sheet">
     <div class="row"><span id="stage">Checking in</span><span id="amount"></span></div>
-    <div class="bar"><div id="fill"></div></div>
     <p id="note">The first visit downloads the whole game. It stays in your browser cache after that.</p>
   </div>
-  <div class="keys">
-    <span><b>W / S</b>&ensp;throttle, front brake</span><span><b>A / D</b>&ensp;steer</span>
-    <span><b>Space</b>&ensp;rear brake</span><span><b>Arrows</b>&ensp;lean the rider</span>
-    <span><b>Esc</b>&ensp;pits, setup and settings</span><span><b>Controller</b>&ensp;press any button to wake it</span>
-  </div>
+  <p id="tip"><b>TIP</b><span id="tiptext">W is throttle, S is the front brake, A and D steer.</span></p>
+  <div class="wide"><div id="fill"></div></div>
   <div class="foot"><a href="download.html">Download for Mac</a> &nbsp;&middot;&nbsp; <a href="credits.html">Credits and licences</a></div>
 </div>
 <script>
@@ -69,9 +69,32 @@
   var stage = document.getElementById("stage"), amount = document.getElementById("amount");
   var fill = document.getElementById("fill"), note = document.getElementById("note");
 
+  var percent = document.getElementById("percent"), tip = document.getElementById("tip"), tipText = document.getElementById("tiptext");
+  var tips = [
+    "W is throttle, S is the front brake, A and D steer.",
+    "Space is the rear brake. Tap it in the air to drop the nose.",
+    "Hold W and the Down arrow together to lift a wheelie.",
+    "Hold A or D in the air to throw a whip. Let go to straighten up for the landing.",
+    "Not pressing anything in the air keeps the bike level for you.",
+    "Esc opens the pits: setup, settings, replays and the way back to the paddock.",
+    "Race, then Online Rooms: host a room and give a friend the four-letter code.",
+    "Garage, then Appearance, repaints your bike. Rider sets your name and number.",
+    "A lap only counts if you stay on the course and do not crash or reset.",
+    "Got a controller? Press any button on it and it takes over."
+  ];
+  var tipIndex = 0;
+  var tipTimer = setInterval(function () {
+    tip.style.opacity = 0;
+    setTimeout(function () { tipIndex = (tipIndex + 1) % tips.length; tipText.textContent = tips[tipIndex]; tip.style.opacity = 1; }, 380);
+  }, 4500);
+
   function show(text, fraction, detail) {
     stage.textContent = text;
-    if (fraction != null) fill.style.width = Math.max(0, Math.min(1, fraction)) * 100 + "%";
+    if (fraction != null) {
+      var f = Math.max(0, Math.min(1, fraction));
+      fill.style.width = f * 100 + "%";
+      percent.firstChild.nodeValue = Math.round(f * 100);
+    }
     amount.textContent = detail || "";
   }
   function fail(what, error) {
@@ -202,6 +225,8 @@
     if (recovering) return;
     // A start that stays clean for a few seconds clears the retry count.
     setTimeout(function () { if (!recovering) { try { sessionStorage.removeItem("redline-retry"); } catch (e) {} } }, 8000);
+    show("Ready", 1, "");
+    clearInterval(tipTimer);
     boot.className = "done";
     document.body.classList.add("live");
     canvas.focus();
