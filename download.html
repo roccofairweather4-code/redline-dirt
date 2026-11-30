@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline Dirt: download for Mac</title>
+<style>
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("fonts/BarlowCondensed-Bold.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url("fonts/Barlow-Medium.ttf") format("truetype"); font-display: swap; }
+  :root { --ink: #121714; --panel: #1e2520; --line: #39433b; --text: #eae5d6; --dim: #a6a596; --accent: #a9c66c; }
+  body { margin: 0; background: var(--ink); color: var(--text); font-family: "Barlow", "Segoe UI", system-ui, sans-serif; font-weight: 500; line-height: 1.55; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(48px, 9vw, 88px); line-height: .95; margin: 0 0 8px; }
+  h2 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 22px; color: var(--accent); margin: 40px 0 10px; }
+  .dim { color: var(--dim); }
+  .get { display: inline-block; margin: 26px 0 6px; padding: 16px 30px; background: var(--accent); color: var(--ink); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  .get:hover { background: var(--text); }
+  a { color: var(--accent); }
+  a:focus-visible, .get:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  ol { padding-left: 22px; } li { margin-bottom: 10px; }
+  code { background: var(--panel); border: 1px solid var(--line); padding: 2px 7px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">&larr; Play in the browser instead</a>
+  <h1>Redline Dirt for Mac</h1>
+  <p class="dim">The full game as an app. About 220 MB to download.</p>
+  <a class="get" href="https://github.com/roccofairweather4-code/redline-dirt/releases/latest/download/RedlineDirt-mac.zip">Download for Mac</a>
+
+  <h2>First launch</h2>
+  <ol>
+    <li>Open the downloaded <code>RedlineDirt-mac.zip</code>. It unpacks to <b>Redline Dirt</b>. Drag it to Applications if you like.</li>
+    <li>The app is not signed with an Apple developer account, so macOS blocks a plain double-click the first time. Right-click the app, choose <b>Open</b>, then <b>Open</b> again.</li>
+    <li>If macOS still refuses: open <b>System Settings &rarr; Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>.</li>
+    <li>If it says the app is damaged, open Terminal and run <code>xattr -cr "/Applications/Redline Dirt.app"</code> (use the app's real location), then open it again.</li>
+  </ol>
+
+  <h2>Good to know</h2>
+  <p>Online rooms currently work in the <a href="./">browser version</a> only. Everything else is the same game.</p>
+</main>
+</body>
+</html>
